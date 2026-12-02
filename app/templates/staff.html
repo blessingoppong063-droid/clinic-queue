@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Front desk | {{ app_name }}{% endblock %}
+{% block head %}<meta http-equiv="refresh" content="30">{% endblock %}
+{% block content %}
+<div class="stats">
+  <div class="stat"><b>{{ counts.get('waiting', 0) }}</b><span>waiting</span></div>
+  <div class="stat"><b>{{ counts.get('called', 0) }}</b><span>called</span></div>
+  <div class="stat"><b>{{ counts.get('served', 0) }}</b><span>served today</span></div>
+  <div class="stat"><b>{{ settings['avg_consult_minutes'] }} min</b><span>average consult</span></div>
+</div>
+
+<section class="control" aria-label="Queue control">
+  <div>
+    <div class="label">Now serving {% if settings['is_paused'] %}(queue paused){% endif %}</div>
+    <div class="digits">{{ '#' ~ serving if serving else '--' }}</div>
+  </div>
+  <div class="btns">
+    <form class="inline" method="post" action="{{ url_for('main.call_next') }}">{{ csrf_input() }}<button class="btn btn-coral" type="submit">Call next patient</button></form>
+    <form class="inline" method="post" action="{{ url_for('main.pause') }}">{{ csrf_input() }}<button class="btn btn-outline" type="submit">{{ 'Resume queue' if settings['is_paused'] else 'Pause queue' }}</button></form>
+  </div>
+</section>
+
+<div class="staff-grid">
+  <div class="card scroll">
+    <h2>Today's queue</h2>
+    <table>
+      <tr><th>No.</th><th>Patient</th><th>Service</th><th>Status</th><th></th></tr>
+      {% for e in entries %}
+      <tr class="{{ 'is-called' if e['status'] == 'called' }}">
+        <td class="n">{{ e['queue_number'] }}</td>
+        <td>{{ e['name'] }}</td>
+        <td>{{ e['service_type'] }}</td>
+        <td><span class="badge {{ e['status'] }}">{{ e['status'] }}</span></td>
+        <td style="white-space:nowrap">
+          {% if e['status'] in ('waiting', 'called') %}
+          <form class="inline" method="post" action="{{ url_for('main.entry_action', entry_id=e['id'], action='served') }}">{{ csrf_input() }}<button class="btn btn-primary btn-small" type="submit">Served</button></form>
+          <form class="inline" method="post" action="{{ url_for('main.entry_action', entry_id=e['id'], action='no-show') }}">{{ csrf_input() }}<button class="btn btn-outline btn-small" type="submit">No-show</button></form>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="empty">Nobody has joined today. Add a walk-in to get started.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <div>
+    <div class="card">
+      <h2>Add a walk-in</h2>
+      <form method="post" action="{{ url_for('main.walk_in') }}">
+        {{ csrf_input() }}
+        <label class="f" for="name">Name</label><input id="name" name="name" required>
+        <label class="f" for="wphone">Phone <span class="hint">(optional, for SMS)</span></label><input id="wphone" name="phone" type="tel">
+        <label class="f" for="wservice">Service</label>
+        <select id="wservice" name="service">{% for s in services %}<option>{{ s }}</option>{% endfor %}</select>
+        <p><button class="btn btn-dark btn-block" type="submit" style="margin-top:18px">Add to queue</button></p>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Settings</h2>
+      <form method="post" action="{{ url_for('main.settings') }}">
+        {{ csrf_input() }}
+        <label class="f" for="avg">Average consultation <span class="hint">(minutes)</span></label>
+        <input id="avg" name="avg_consult_minutes" type="number" min="1" value="{{ settings['avg_consult_minutes'] }}">
+        <label class="f" for="thr">Text a patient when they are this many places away</label>
+        <input id="thr" name="notify_threshold" type="number" min="1" value="{{ settings['notify_threshold'] }}">
+        <p><button class="btn btn-outline btn-block" type="submit" style="margin-top:18px">Save settings</button></p>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

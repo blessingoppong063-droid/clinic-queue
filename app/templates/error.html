@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | {{ app_name }}{% endblock %}
+{% block content %}
+<div class="errorpage">
+  <div class="code">{{ code }}</div>
+  <h1 style="font-size:1.9rem;margin-bottom:8px">{{ title }}</h1>
+  <p style="color:var(--muted)">{{ text }}</p>
+  <p><a class="btn btn-primary" href="{{ url_for('main.index') }}">Back to home</a></p>
+</div>
+{% endblock %}

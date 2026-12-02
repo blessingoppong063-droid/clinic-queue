@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#EFF7F4">
+  <title>{% block title %}{{ app_name }}: skip the waiting room{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <div class="pulse" aria-hidden="true">
+    <svg viewBox="0 0 1200 260" preserveAspectRatio="none"><path d="M0 150 H260 L290 150 L315 70 L355 220 L390 110 L412 150 H640 L670 150 L695 90 L735 205 L768 120 L790 150 H1200"/></svg>
+  </div>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="{{ url_for('main.index') }}" aria-label="{{ app_name }} home">
+        <span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l2.5-6 4 12 3-9 1.5 3H22"/></svg></span>
+        {{ app_name }}
+      </a>
+      <nav aria-label="Main">
+        {% if user %}
+          <span class="who">{{ user['full_name'].split()[0] }}</span>
+          <form method="post" action="{{ url_for('main.logout') }}">{{ csrf_input() }}<button class="link" type="submit">Log out</button></form>
+        {% else %}
+          <a href="{{ url_for('main.login') }}">Log in</a>
+          <a class="btn btn-primary btn-small" href="{{ url_for('main.register') }}">Join the queue</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    {% for message in get_flashed_messages() %}<div class="flash" role="status">{{ message }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer">{{ app_name }} is a student project. In an emergency, go straight to the clinic or call emergency services.</footer>
+</body>
+</html>

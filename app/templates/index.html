@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Wait anywhere. Be seen on time.</h1>
+    <p class="lead">Join the clinic queue from your phone, watch your place move, and get a text when you are nearly up.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="{{ url_for('main.register') }}">Join the queue</a>
+      <a class="btn btn-outline" href="{{ url_for('main.login') }}">I have an account</a>
+    </div>
+  </div>
+  <div class="board" aria-label="Live queue board">
+    <div class="label">Now serving</div>
+    <div class="digits">{% if serving %}<small>#</small>{{ serving }}{% else %}<small>#</small>--{% endif %}</div>
+    <div class="row">
+      <span class="chip {{ 'paused' if paused }}"><i></i>{{ 'Queue paused' if paused else 'Clinic open' }}</span>
+      <span class="chip">{{ waiting }} waiting</span>
+    </div>
+  </div>
+</section>
+
+<section class="steps" aria-label="How it works">
+  <div class="step"><h3>Join from anywhere</h3><p>Pick a service and get your queue number in seconds.</p></div>
+  <div class="step"><h3>Watch your place</h3><p>See how many people are ahead and your estimated wait.</p></div>
+  <div class="step"><h3>Walk in when called</h3><p>We text you when you are close, so you can wait outside the crowd.</p></div>
+</section>
+{% endblock %}

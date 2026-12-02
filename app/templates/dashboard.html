@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}My queue | {{ app_name }}{% endblock %}
+{% block head %}<meta http-equiv="refresh" content="30">{% endblock %}
+{% block content %}
+{% if entry %}
+  {% set ahead = position - 1 if entry['status'] == 'waiting' else 0 %}
+  <section class="ticket {{ 'called' if entry['status'] == 'called' }}" aria-label="Your queue ticket">
+    <div class="stub"><small>Your number</small><span class="num">{{ entry['queue_number'] }}</span></div>
+    <div class="main">
+      {% if entry['status'] == 'called' %}
+        <div class="turn">It is your turn. Please go in now.</div>
+        <h2>{{ entry['service_type'] }}</h2>
+      {% else %}
+        <h2>{{ entry['service_type'] }}</h2>
+        <p class="svc">Booked at {{ entry['joined_at'][11:16] }}</p>
+        <div class="track" role="img" aria-label="{{ ahead }} people ahead of you">
+          {% for i in range([ahead, 10]|min) %}<span class="dot"></span>{% endfor %}
+          {% if ahead > 10 %}<span class="more">+{{ ahead - 10 }}</span>{% endif %}
+          <span class="dot me">You</span>
+        </div>
+        <div class="facts">
+          <div class="fact"><b>{{ ahead }}</b><span>{{ 'person' if ahead == 1 else 'people' }} ahead</span></div>
+          <div class="fact"><b>{{ eta }} min</b><span>estimated wait</span></div>
+          <div class="fact"><b>{{ '#' ~ serving if serving else '--' }}</b><span>now serving</span></div>
+        </div>
+      {% endif %}
+      <form method="post" action="{{ url_for('main.cancel') }}" style="margin-top:16px">
+        {{ csrf_input() }}<button class="btn btn-outline btn-small" type="submit">Leave the queue</button>
+      </form>
+    </div>
+  </section>
+  <p class="sub" style="text-align:center">This page refreshes every 30 seconds. We will text you when you are close.</p>
+{% else %}
+  {% set hints = {'General consultation': 'See a doctor', 'Dental': 'Teeth and gums', 'Pharmacy': 'Collect medicine', 'Lab test': 'Samples and results'} %}
+  <div class="card narrow" style="max-width:600px">
+    <h2>Join today's queue</h2>
+    <p class="sub">Now serving: <strong>{{ '#' ~ serving if serving else 'nobody yet' }}</strong></p>
+    <form method="post" action="{{ url_for('main.join') }}">
+      {{ csrf_input() }}
+      <fieldset class="tiles">
+        <legend class="hint" style="margin-bottom:6px">What do you need?</legend>
+        {% for s in services %}
+        <label class="tile"><input type="radio" name="service" value="{{ s }}" required><span><b>{{ s }}</b><small>{{ hints.get(s, '') }}</small></span></label>
+        {% endfor %}
+      </fieldset>
+      <p><button class="btn btn-primary btn-block" type="submit" style="margin-top:18px">Get my number</button></p>
+    </form>
+  </div>
+{% endif %}
+{% endblock %}
